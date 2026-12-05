@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ভার্চুয়াল গেম জোন (ফ্রি ডেমো)</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      margin: 0; padding: 15px;
+      background: #0f172a; color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .container { width: 100%; max-width: 450px; }
+    header {
+      background: #1e293b; padding: 15px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 15px; border: 1px solid #334155;
+    }
+    .balance-box { font-size: 1.1rem; font-weight: bold; color: #facc15; }
+    .reset-btn {
+      background: #475569; color: white; border: none;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      background: #1e293b; color: #cbd5e1; font-weight: bold; cursor: pointer;
+    }
+    .tab-btn.active { background: #3b82f6; color: white; }
+    .game-card {
+      background: #1e293b; padding: 20px; border-radius: 14px;
+      text-align: center; border: 1px solid #334155; display: none;
+    }
+    .game-card.active { display: block; }
+    .display-box {
+      font-size: 2.5rem; margin: 20px 0; padding: 15px;
+      background: #0f172a; border-radius: 10px; letter-spacing: 8px;
+    }
+    .action-btn {
+      width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold;
+      border: none; border-radius: 8px; background: #22c55e; color: #052e16;
+      cursor: pointer; margin-top: 10px;
+    }
+    .action-btn:active { transform: scale(0.98); }
+    .card-btns { display: flex; gap: 10px; }
+    .msg { margin-top: 15px; font-weight: bold; min-height: 24px; color: #38bdf8; }
+    footer {
+      margin-top: 20px; font-size: 0.75rem; color: #94a3b8; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>🎮 ফ্রি গেম ডেমো</div>
+    <div class="balance-box">কয়েন: <span id="points">1000</span></div>
+    <button class="reset-btn" onclick="resetPoints()">রিসেট</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('slot', this)">🎰 স্লট</button>
+    <button class="tab-btn" onclick="switchTab('wheel', this)">🎡 স্পিন</button>
+    <button class="tab-btn" onclick="switchTab('card', this)">🃏 কার্ড</button>
+  </div>
+
+  <!-- ১. স্লট মেশিন -->
+  <div id="slot" class="game-card active">
+    <h3>লাকি স্লট (খরচ: ৫০ কয়েন)</h3>
+    <div class="display-box" id="slot-display">🍒 🍋 🍇</div>
+    <button class="action-btn" onclick="playSlot()">স্পিন করুন</button>
+    <div class="msg" id="slot-msg">৩টি একরকম চিহ্ন মিললে ২৫০ কয়েন!</div>
+  </div>
+
+  <!-- ২. স্পিন হুইল -->
+  <div id="wheel" class="game-card">
+    <h3>লাকি হুইল (খরচ: ৫০ কয়েন)</h3>
+    <div class="display-box" id="wheel-display">🎯 1x</div>
+    <button class="action-btn" onclick="playWheel()">চাকা ঘোরান</button>
+    <div class="msg" id="wheel-msg">0x, 2x অথবা 5x পর্যন্ত জিতুন!</div>
+  </div>
+
+  <!-- ৩. হাই-লো কার্ড -->
+  <div id="card" class="game-card">
+    <h3>হাই-লো কার্ড (খরচ: ৫০ কয়েন)</h3>
+    <p>পরের কার্ডটি বর্তমান কার্ডের চেয়ে বড় না ছোট হবে?</p>
+    <div class="display-box" id="card-display">7</div>
+    <div class="card-btns">
+      <button class="action-btn" style="background:#f59e0b" onclick="playCard('low')">ছোট (Low)</button>
+      <button class="action-btn" style="background:#22c55e" onclick="playCard('high')">বড় (High)</button>
+    </div>
+    <div class="msg" id="card-msg">সঠিক অনুমান করলে ১০০ কয়েন!</div>
+  </div>
+
+  <footer>
+    * এটি শুধুমাত্র প্রোগ্রামিং শেখার জন্য তৈরি একটি ভার্চুয়াল পয়েন্ট গেম। এতে কোনো আসল টাকার লেনদেন নেই।
+  </footer>
+</div>
+
+<script>
+  let points = 1000;
+  let currentCard = 7;
+
+  function updatePoints(amount) {
+    points += amount;
+    document.getElementById('points').innerText = points;
+  }
+
+  function resetPoints() {
+    points = 1000;
+    document.getElementById('points').innerText = points;
+  }
+
+  function switchTab(gameId, btn) {
+    document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(gameId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function playSlot() {
+    if (points < 50) return alert('যথেষ্ট কয়েন নেই! রিসেট বাটন চাপুন।');
+    updatePoints(-50);
+    const items = ['🍒', '🍋', '🍇', '💎', '7️⃣'];
+    const r1 = items[Math.floor(Math.random() * items.length)];
+    const r2 = items[Math.floor(Math.random() * items.length)];
+    const r3 = items[Math.floor(Math.random() * items.length)];
+    document.getElementById('slot-display').innerText = `${r1} ${r2} ${r3}`;
+
+    if (r1 === r2 && r2 === r3) {
+      updatePoints(250);
+      document.getElementById('slot-msg').innerText = '🎉 দারুণ! আপনি ২৫০ কয়েন জিতেছেন!';
+    } else {
+      document.getElementById('slot-msg').innerText = 'আবার চেষ্টা করুন!';
+    }
+  }
+
+  function playWheel() {
+    if (points < 50) return alert('যথেষ্ট কয়েন নেই! রিসেট বাটন চাপুন।');
+    updatePoints(-50);
+    const multipliers =;
+    const winMult = multipliers[Math.floor(Math.random() * multipliers.length)];
+    document.getElementById('wheel-display').innerText = `🎯 ${winMult}x`;
+
+    if (winMult > 0) {
+      const prize = 50 * winMult;
+      updatePoints(prize);
+      document.getElementById('wheel-msg').innerText = `🎉 অভিনন্দন! আপনি ${prize} কয়েন পেয়েছেন!`;
+    } else {
+      document.getElementById('wheel-msg').innerText = 'এবার 0x এসেছে, আবার ঘোরান!';
+    }
+  }
+
+  function playCard(guess) {
+    if (points < 50) return alert('যথেষ্ট কয়েন নেই! রিসেট বাটন চাপুন।');
+    updatePoints(-50);
+    const nextCard = Math.floor(Math.random() * 13) + 1;
+    const isWin = (guess === 'high' && nextCard > currentCard) || (guess === 'low' && nextCard < currentCard);
+    document.getElementById('card-display').innerText = nextCard;
+
+    if (isWin) {
+      updatePoints(100);
+      document.getElementById('card-msg').innerText = `🎉 সঠিক! কার্ড ছিল ${nextCard} (+১০০ কয়েন)`;
+    } else {
+      document.getElementById('card-msg').innerText = `❌ ভুল অনুমান! কার্ড ছিল ${nextCard}`;
+    }
+    currentCard = nextCard;
+  }
+</script>
+
+</body>
+</html>
